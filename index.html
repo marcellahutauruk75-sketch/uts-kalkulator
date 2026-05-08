@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kalkulator UTS | Pemrograman Web 1</title>
+    <style>
+        /* ---------- GLOBAL & RESET ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background 0.2s, color 0.2s, border 0.2s;
+        }
+
+        /* ---------- VARIABLES LIGHT MODE (DEFAULT) ---------- */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border: #cbd5e1;
+            --input-bg: #ffffff;
+            --btn-equal: #10b981;
+            --btn-equal-hover: #059669;
+            --error: #dc2626;
+        }
+
+        /* ---------- DARK MODE (AKTIF JIKA BODY PUNYA CLASS "dark") ---------- */
+        body.dark {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --input-bg: #0f172a;
+            --btn-equal: #059669;
+            --btn-equal-hover: #34d399;
+            --error: #f87171;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* CARD KALKULATOR */
+        .calculator {
+            background: var(--bg-card);
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 480px;
+            padding: 24px;
+        }
+
+        /* HEADER dengan toggle mode */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .header h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .mode-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .switch {
+            width: 50px;
+            height: 26px;
+            background: var(--border);
+            border-radius: 30px;
+            position: relative;
+            cursor: pointer;
+        }
+        .switch::before {
+            content: "☀️";
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        body.dark .switch::before {
+            content: "🌙";
+            transform: translateX(24px);
+            background: #facc15;
+        }
+        #darkModeToggle {
+            display: none;
+        }
+
+        /* INPUT GROUP (label + input/select) */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 28px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: #3b82f6;
+        }
+
+        /* TOMBOL HITUNG */
+        button {
+            width: 100%;
+            background: var(--btn-equal);
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin: 10px 0 20px 0;
+        }
+        button:hover {
+            background: var(--btn-equal-hover);
+        }
+
+        /* AREA HASIL */
+        .result-area {
+            background: var(--bg-body);
+            border-radius: 24px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            word-break: break-word;
+        }
+        .error-msg {
+            color: var(--error);
+            font-size: 0.8rem;
+            margin-top: 8px;
+            min-height: 40px;
+        }
+
+        /* FOOTER NAMA & NIM */
+        .footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border-top: 1px dashed var(--border);
+            padding-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .footer span {
+            font-weight: 500;
+        }
+
+        /* RESPONSIVE UNTUK HP */
+        @media (max-width: 500px) {
+            .calculator { padding: 18px; }
+            .result-value { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="header">
+            <h1>📟 Kalkulator UTS</h1>
+            <div class="mode-toggle">
+                <span>🌞</span>
+                <label class="switch" for="darkModeToggle"></label>
+                <span>🌙</span>
+            </div>
+        </div>
+        <!-- Checkbox tersembunyi untuk toggle mode -->
+        <input type="checkbox" id="darkModeToggle">
+
+        <!-- INPUT ANGKA PERTAMA -->
+        <div class="input-group">
+            <label>🔢 Angka Pertama</label>
+            <input type="number" id="angka1" placeholder="Contoh: 25" value="10">
+        </div>
+
+        <!-- PILIHAN OPERASI -->
+        <div class="input-group">
+            <label>⚙️ Operasi Matematika</label>
+            <select id="operator">
+                <option value="tambah">➕ Tambah (+)</option>
+                <option value="kurang">➖ Kurang (-)</option>
+                <option value="kali">✖️ Kali (×)</option>
+                <option value="bagi">➗ Bagi (÷)</option>
+            </select>
+        </div>
+
+        <!-- INPUT ANGKA KEDUA -->
+        <div class="input-group">
+            <label>🔢 Angka Kedua</label>
+            <input type="number" id="angka2" placeholder="Contoh: 5" value="5">
+        </div>
+
+        <!-- TOMBOL HITUNG -->
+        <button id="hitungBtn">= HITUNG =</button>
+
+        <!-- AREA HASIL DAN ERROR -->
+        <div class="result-area">
+            <div class="result-value" id="hasil">—</div>
+            <div class="error-msg" id="error"></div>
+        </div>
+
+        <!-- FOOTER IDENTITAS (GANTI DENGAN NAMA DAN NIM ASLI ANDA) -->
+        <div class="footer">
+            <span>👤 Nama: <strong>MARCELLA HUTAURUK</strong></span>
+            <span>🆔 NIM: <strong>231011450674</strong></span>
+            <span>📅 UTS Pemweb 1 | 2026</span>
+        </div>
+    </div>
+
+    <script>
+        // ========== 1. DARK MODE TOGGLE ==========
+        const toggleCheckbox = document.getElementById('darkModeToggle');
+        // Saat halaman dimuat, cek apakah user pernah memilih dark mode sebelumnya
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark');
+            toggleCheckbox.checked = true;
+        } else {
+            document.body.classList.remove('dark');
+            toggleCheckbox.checked = false;
+        }
+
+        // Ketika toggle di klik, ubah class body dan simpan pilihan
+        toggleCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // ========== 2. LOGIKA KALKULATOR ==========
+        // Ambil elemen-elemen yang dibutuhkan
+        const angka1Input = document.getElementById('angka1');
+        const angka2Input = document.getElementById('angka2');
+        const operatorSelect = document.getElementById('operator');
+        const hitungBtn = document.getElementById('hitungBtn');
+        const hasilSpan = document.getElementById('hasil');
+        const errorSpan = document.getElementById('error');
+
+        // Fungsi untuk memvalidasi input (tidak boleh kosong dan harus angka)
+        function validasiInput(nilai1, nilai2) {
+            // Reset pesan error
+            errorSpan.innerText = '';
+
+            // Cek apakah input kosong (trim untuk mengantisipasi spasi)
+            if (angka1Input.value.trim() === '' || angka2Input.value.trim() === '') {
+                errorSpan.innerText = '❌ Input tidak boleh kosong! Isi kedua angka.';
+                return false;
+            }
+
+            // Cek apakah nilai valid number (bukan NaN)
+            if (isNaN(nilai1) || isNaN(nilai2)) {
+                errorSpan.innerText = '❌ Harap masukkan angka yang valid.';
+                return false;
+            }
+
+            return true;
+        }
+
+        // Fungsi utama untuk melakukan perhitungan
+        function hitung() {
+            // Ambil nilai dan konversi ke float (bilangan desimal)
+            let a = parseFloat(angka1Input.value);
+            let b = parseFloat(angka2Input.value);
+            let operasi = operatorSelect.value;
+            let hasil;
+            let errorMessage = '';
+
+            // Validasi terlebih dahulu
+            if (!validasiInput(a, b)) {
+                hasilSpan.innerText = '—';
+                return;
+            }
+
+            // Lakukan operasi sesuai pilihan
+            switch (operasi) {
+                case 'tambah':
+                    hasil = a + b;
+                    break;
+                case 'kurang':
+                    hasil = a - b;
+                    break;
+                case 'kali':
+                    hasil = a * b;
+                    break;
+                case 'bagi':
+                    // Cek pembagian dengan nol
+                    if (b === 0) {
+                        errorMessage = '⚠️ Tidak bisa membagi dengan nol!';
+                    } else {
+                        hasil = a / b;
+                    }
+                    break;
+                default:
+                    errorMessage = 'Operasi tidak dikenal';
+            }
+
+            // Jika ada error (pembagian nol atau lainnya)
+            if (errorMessage) {
+                errorSpan.innerText = errorMessage;
+                hasilSpan.innerText = '—';
+                return;
+            }
+
+            // Format hasil: jika bilangan bulat tampilkan tanpa desimal, jika desimal batasi 6 angka
+            let hasilFormatted;
+            if (Number.isInteger(hasil)) {
+                hasilFormatted = hasil.toString();
+            } else {
+                hasilFormatted = hasil.toFixed(6);
+                // Hilangkan trailing zero (misal 2.500000 menjadi 2.5)
+                hasilFormatted = parseFloat(hasilFormatted).toString();
+            }
+
+            // Tampilkan hasil ke layar
+            hasilSpan.innerText = hasilFormatted;
+            // Pastikan error kosong
+            errorSpan.innerText = '';
+        }
+
+        // Event ketika tombol "Hitung" diklik
+        hitungBtn.addEventListener('click', hitung);
+
+        // Bonus: ketika user menekan tombol Enter di input, juga memicu hitung
+        angka1Input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') hitung();
+        });
+        angka2Input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') hitung();
+        });
+
+        // Jalankan hitung sekali saat halaman pertama kali dimuat (supaya langsung ada hasil)
+        hitung();
+    </script>
+</body>
+</html>
